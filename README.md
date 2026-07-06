@@ -79,7 +79,7 @@ así que alcanza con que `z3 --version` funcione en la misma terminal donde se e
 
 ## Cómo buildear el proyecto
 
-Desde la raíz del proyecto (donde está `lh-test.cabal`):
+Desde la raíz del proyecto (donde está `lh-test.cabal`, adentro de la carpeta LiquidHaskell):
 
 ```bash
 cabal clean
