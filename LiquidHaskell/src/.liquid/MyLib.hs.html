@@ -1,0 +1,43 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+<head>
+<title>src/MyLib.hs</title>
+</head>
+<head>
+<link type='text/css' rel='stylesheet' href='syntax.css' />
+</head>
+
+<body>
+<hr>
+Put mouse over identifiers to see inferred types
+<pre><span class=hs-linenum> 1: </span><a class=annot href="#"><span class=annottext>GHC.Types.Module</span><span class='hs-keyword'>module</span></a> <span class='hs-conid'>MyLib</span> <span class='hs-keyword'>where</span>
+<span class=hs-linenum> 2: </span>
+<span class=hs-linenum> 3: </span><span class='hs-keyword'>{-@</span> <span class='hs-varid'>divide</span> <span class='hs-keyglyph'>::</span> <span class='hs-conid'>Int</span> <span class='hs-keyglyph'>-&gt;</span> <span class='hs-keyword'>{v:</span><span class='hs-conid'>Int</span> <span class='hs-keyword'>| v /= 0}</span> <span class='hs-keyglyph'>-&gt;</span> <span class='hs-conid'>Int</span> <span class='hs-keyword'>@-}</span>
+<span class=hs-linenum> 4: </span><span class='hs-definition'>divide</span> <span class='hs-keyglyph'>::</span> <span class='hs-conid'>Int</span> <span class='hs-keyglyph'>-&gt;</span> <span class='hs-conid'>Int</span> <span class='hs-keyglyph'>-&gt;</span> <span class='hs-conid'>Int</span>
+<span class=hs-linenum> 5: </span><a class=annot href="#"><span class=annottext>GHC.Types.Int -&gt; {v : GHC.Types.Int | v /= 0} -&gt; GHC.Types.Int</span><span class='hs-definition'>divide</span></a> <a class=annot href="#"><span class=annottext>GHC.Types.Int</span><span class='hs-varid'>x</span></a> <a class=annot href="#"><span class=annottext>{v : GHC.Types.Int | v /= 0}</span><span class='hs-varid'>y</span></a> <span class='hs-keyglyph'>=</span> <a class=annot href="#"><span class=annottext>{v : GHC.Types.Int | v == x##a8b4}</span><span class='hs-varid'>x</span></a> <span class='hs-varop'>`div`</span> <a class=annot href="#"><span class=annottext>{v : GHC.Types.Int | v == y##a8b5
+                     &amp;&amp; v /= 0}</span><span class='hs-varid'>y</span></a>
+<span class=hs-linenum> 6: </span>
+<span class=hs-linenum> 7: </span><span class='hs-keyword'>{-@</span> <span class='hs-varid'>inline</span> <span class='hs-varid'>maxValue</span> <span class='hs-keyword'>@-}</span>
+<span class=hs-linenum> 8: </span><span class='hs-definition'>maxValue</span> <span class='hs-keyglyph'>::</span> <span class='hs-conid'>Int</span>
+<span class=hs-linenum> 9: </span><a class=annot href="#"><span class=annottext>{VV : GHC.Types.Int | VV == 10}</span><span class='hs-definition'>maxValue</span></a> <span class='hs-keyglyph'>=</span> <span class='hs-num'>10</span>
+<span class=hs-linenum>10: </span>
+<span class=hs-linenum>11: </span><span class='hs-keyword'>{-@</span> <span class='hs-varid'>safeSum</span> <span class='hs-keyglyph'>::</span> <span class='hs-varid'>x</span><span class='hs-conop'>:</span><span class='hs-keyword'>{v:</span><span class='hs-conid'>Integer</span> <span class='hs-keyword'>| v &gt;= 0 &amp;&amp; v &lt; maxValue}</span>
+<span class=hs-linenum>12: </span>            <span class='hs-keyglyph'>-&gt;</span> <span class='hs-varid'>y</span><span class='hs-conop'>:</span><span class='hs-keyword'>{v:</span><span class='hs-conid'>Integer</span> <span class='hs-keyword'>| v &gt;= 0 &amp;&amp; v &lt; maxValue - x}</span>
+<span class=hs-linenum>13: </span>            <span class='hs-keyglyph'>-&gt;</span>   <span class='hs-keyword'>{v:</span><span class='hs-conid'>Integer</span> <span class='hs-keyword'>| v &gt;= 0 &amp;&amp; v &lt; maxValue}</span> <span class='hs-keyword'>@-}</span>
+<span class=hs-linenum>14: </span><span class='hs-definition'>safeSum</span> <span class='hs-keyglyph'>::</span> <span class='hs-conid'>Integer</span> <span class='hs-keyglyph'>-&gt;</span> <span class='hs-conid'>Integer</span> <span class='hs-keyglyph'>-&gt;</span> <span class='hs-conid'>Integer</span>
+<span class=hs-linenum>15: </span><a class=annot href="#"><span class=annottext>x1:{v : GHC.Num.Integer.Integer | v &gt;= 0
+                                  &amp;&amp; v &lt; 10} -&gt; {v : GHC.Num.Integer.Integer | v &gt;= 0
+                                                                               &amp;&amp; v &lt; 10 - x1} -&gt; {v : GHC.Num.Integer.Integer | v &gt;= 0
+                                                                                                                                 &amp;&amp; v &lt; 10}</span><span class='hs-definition'>safeSum</span></a> <a class=annot href="#"><span class=annottext>{v : GHC.Num.Integer.Integer | v &gt;= 0
+                               &amp;&amp; v &lt; 10}</span><span class='hs-varid'>x</span></a> <a class=annot href="#"><span class=annottext>{v : GHC.Num.Integer.Integer | v &gt;= 0
+                               &amp;&amp; v &lt; 10 - x##a8b6}</span><span class='hs-varid'>y</span></a> <span class='hs-keyglyph'>=</span> <a class=annot href="#"><span class=annottext>{v : GHC.Num.Integer.Integer | v == x##a8b6
+                               &amp;&amp; v &gt;= 0
+                               &amp;&amp; v &lt; 10}</span><span class='hs-varid'>x</span></a> <span class='hs-varop'>+</span> <a class=annot href="#"><span class=annottext>{v : GHC.Num.Integer.Integer | v == y##a8b7
+                               &amp;&amp; v &gt;= 0
+                               &amp;&amp; v &lt; 10 - x##a8b6}</span><span class='hs-varid'>y</span></a>
+<span class=hs-linenum>16: </span>
+<span class=hs-linenum>17: </span><span class='hs-definition'>bad</span> <span class='hs-keyglyph'>::</span> <span class='hs-conid'>Integer</span>
+<span class=hs-linenum>18: </span><a class=annot href="#"><span class=annottext>GHC.Num.Integer.Integer</span><span class='hs-definition'>bad</span></a> <span class='hs-keyglyph'>=</span> <span class='hs-varid'>safeSum</span> <a class=annot href="#"><span class=annottext>GHC.Num.Integer.Integer</span><span class='hs-num'>8</span></a> <a class=annot href="#"><span class=annottext>GHC.Num.Integer.Integer</span><span class='hs-num'>1</span></a>
+</pre>
+</body>
+</html>
