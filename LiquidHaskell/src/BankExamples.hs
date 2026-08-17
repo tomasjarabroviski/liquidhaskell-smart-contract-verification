@@ -10,8 +10,7 @@
 -- La idea es la misma que en la tesis: cada `require` se convierte en una
 -- precondición del tipo refinado, y cada `assert` en una postcondición.
 -- Las versiones "Bad"/"Bug" tienen `{-@ fail nombre @-}` porque a propósito
--- NO deberían tipar: eso es lo que demuestra que Liquid Haskell atrapa el
--- error.
+-- NO deberían tipar.
 --
 -- Para VER el mensaje de error crudo de Liquid Haskell
 -- en vez de que quede "confirmado como fail", simplemente hay que comentar la línea
@@ -107,7 +106,7 @@ initialBank :: BankState
 initialBank = BankState (Message 0 0) (Block 0) empWB
 
 ------------------------------------------------------------
--- deposit (OK): no tiene require, solo suma. mBal debe crecer exactamente
+-- deposit: no tiene require, solo suma. mBal debe crecer exactamente
 -- en msg.value, tal como en la tesis con las postcondiciones de assert.
 ------------------------------------------------------------
 
@@ -131,7 +130,7 @@ deposit st =
 
 
 ------------------------------------------------------------
--- deposit Otra version con currentBalance (OK)
+-- deposit (con currentBalance):
 ------------------------------------------------------------
 {-@ depositWithCB :: st:BankState ->
       {v:BankState | mBal (balances v) == mBal (balances st) + value (msgBank st)
@@ -153,7 +152,7 @@ depositWithCB st =
 
 
 ------------------------------------------------------------
--- withdraw (OK)
+-- withdraw:
 ------------------------------------------------------------
 
 {-@ withdraw :: st:BankState ->
@@ -177,7 +176,7 @@ withdraw st amt =
 
 
 ------------------------------------------------------------
--- withdraw Otra version con current Balance(OK)
+-- withdraw (con currentBalance):
 ------------------------------------------------------------
 {-@ withdrawWithCB :: st:BankState ->
       amt:{Int | amt >= 0 && amt <= currentBalance (balances st) (sender (msgBank st))} ->
@@ -199,7 +198,7 @@ withdrawWithCB st amt =
 
 
     ------------------------------------------------------------
--- transfer (OK): invariante de "conservación de fondos": mover plata
+-- transfer (con currentBalance):: invariante de "conservación de fondos": mover plata
 -- entre dos direcciones no debe cambiar el total (mBal) del mapping.
 ------------------------------------------------------------
 {-@ transfer :: st:BankState -> to:Address ->
@@ -223,7 +222,7 @@ transfer st to amt =
 
 
  ------------------------------------------------------------
--- transfer sin currentBalance
+-- transfer sin currentBalance:
 ------------------------------------------------------------
 
 {-@ transferSinCB :: st:BankState -> to:Address ->
@@ -355,3 +354,13 @@ ex_withdrawCB_1 =
   let st0 = depositWithCB (BankState (Message 1 100) (Block 0) empWB)
       st1 = withdrawWithCB st0 40
   in mBal (balances st1)
+
+-- Depositar 100 en la dirección 1 y luego transferir 40 a la dirección 2.
+-- El total debe seguir siendo 100.
+{-@ ex_transferCB_1 :: {v:Int | v == 100} @-}
+ex_transferCB_1 :: Int
+ex_transferCB_1 =
+  let st0 = BankState (Message 1 100) (Block 0) empWB
+      st1 = depositWithCB st0
+      st2 = transfer st1 2 40
+  in mBal (balances st2)
