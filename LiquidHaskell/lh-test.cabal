@@ -61,7 +61,8 @@ library
     exposed-modules:  MyLib,
                         Map,
                         MapWithBalance,
-                        BankExamples
+                        BankExamples,
+                        AnotherVerySimpleBankExample
 
     -- Modules included in this library but not exported.
     -- other-modules:

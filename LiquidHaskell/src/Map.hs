@@ -447,3 +447,35 @@ ex_set_new = set (add (add emp (1::Int) 10) 2 20) 3 20
 {-@ ex_set_new_fail :: {m : Map Int Int | sumBids m == 30} @-}
 ex_set_new_fail :: Map Int Int
 ex_set_new_fail = set (add (add emp (1::Int) 10) 2 20) 3 20
+
+{-@ reflect lemma_get_add_other @-}
+{-@ lemma_get_add_other :: m:Map k v -> key:{k | not (Set_mem key (keys m))} -> value:v
+      -> key':{k | key' /= key && Set_mem key' (keys m)}
+      -> {b:Bool | get (add m key value) key' == get m key'} @-}
+lemma_get_add_other :: Eq k => Map k v -> k -> v -> k -> Bool
+lemma_get_add_other _ _ _ _ = True
+
+{-@ reflect lemma_get_remove_other @-}
+{-@ lemma_get_remove_other :: m:Map k v -> key:{k | Set_mem key (keys m)}
+      -> key':{k | key' /= key && Set_mem key' (keys m)}
+      -> {b:Bool | get (remove m key) key' == get m key'} @-}
+lemma_get_remove_other :: Eq k => Map k v -> k -> k -> Bool
+lemma_get_remove_other ((k,_):xs) key key'
+  | k == key  = True
+  | k == key' = True   -- <- caso que faltaba: key' es justo la cabeza,
+                        --    se resuelve con un solo unfold, no hace falta recursar
+  | otherwise = lemma_get_remove_other xs key key'
+
+{-@ reflect lemma_get_set_other @-}
+{-@ lemma_get_set_other :: m:Map k v -> key:k -> value:v
+      -> key':{k | key' /= key && Set_mem key' (keys m)}
+      -> {b:Bool | get (set m key value) key' == get m key'} @-}
+lemma_get_set_other :: (Ord k, Ord v) => Map k v -> k -> v -> k -> Bool
+lemma_get_set_other m key value key'
+  | S.member key (keys m) =
+      assert (lemma_get_remove_other m key key') $
+      assert (lemma_get_add_other (remove m key) key value key') $
+      True
+  | otherwise =
+      assert (lemma_get_add_other m key value key') $
+      True

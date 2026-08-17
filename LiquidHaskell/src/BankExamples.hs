@@ -132,6 +132,7 @@ deposit st =
 ------------------------------------------------------------
 -- deposit (con currentBalance):
 ------------------------------------------------------------
+{-@ reflect depositWithCB @-}
 {-@ depositWithCB :: st:BankState ->
       {v:BankState | mBal (balances v) == mBal (balances st) + value (msgBank st)
                   && currentBalance (balances v) (sender (msgBank st))
@@ -201,11 +202,33 @@ withdrawWithCB st amt =
 -- transfer (con currentBalance):: invariante de "conservación de fondos": mover plata
 -- entre dos direcciones no debe cambiar el total (mBal) del mapping.
 ------------------------------------------------------------
+{-@ reflect lemma_currentBalance_setWB_other @-}
+{-@ lemma_currentBalance_setWB_other :: m:BalancedMap k -> key:k -> value:{Int | value >= 0}
+      -> key':{k | key' /= key}
+      -> {b:Bool | currentBalance (setWB m key value) key' == currentBalance m key'} @-}
+lemma_currentBalance_setWB_other :: (Ord k) => BalancedMap k -> k -> Int -> k -> Bool
+lemma_currentBalance_setWB_other m key value key'
+  | S.member key' (keys (mMap m)) =
+      assert (lemma_getWB_setWB_other m key value key') $
+      assert (lemma_currentBalance_get m key') $
+      assert (lemma_currentBalance_get (setWB m key value) key') $
+      True
+  | otherwise =
+      assert (lemma_currentBalance_get m key') $
+      assert (lemma_currentBalance_get (setWB m key value) key') $
+      True
+
+
 {-@ transfer :: st:BankState -> to:Address ->
       amt:{Int | amt >= 0
               && to /= sender (msgBank st)
               && amt <= currentBalance (balances st) (sender (msgBank st))} ->
-      {v:BankState | mBal (balances v) == mBal (balances st)}
+      {v:BankState | mBal (balances v) == mBal (balances st)
+                  && currentBalance (balances v) (sender (msgBank st))
+                     == currentBalance (balances st) (sender (msgBank st)) - amt
+                  && currentBalance (balances v) to
+                     == currentBalance (balances st) to + amt
+                  && msgBank v == msgBank st }
 @-}
 transfer :: BankState -> Address -> Int -> BankState
 transfer st to amt =
@@ -216,10 +239,13 @@ transfer st to amt =
       oldT    = currentBalance mAfterF to
       mAfterT = setWB mAfterF to (oldT + amt)
   in
-    assert (lemma_currentBalance_get m       from) $
-    assert (lemma_currentBalance_get mAfterF to)   $
+    assert (lemma_currentBalance_get m from) $
+    assert (lemma_currentBalance_get mAfterF from) $
+    assert (lemma_currentBalance_setWB_other m from (oldF - amt) to) $      -- to no cambia con el 1er setWB
+    assert (lemma_currentBalance_get mAfterF to) $
+    assert (lemma_currentBalance_setWB_other mAfterF to (oldT + amt) from) $ -- from no cambia con el 2do setWB
+    assert (lemma_currentBalance_get mAfterT to) $
     st { balances = mAfterT }
-
 
  ------------------------------------------------------------
 -- transfer sin currentBalance:
@@ -364,3 +390,63 @@ ex_transferCB_1 =
       st1 = depositWithCB st0
       st2 = transfer st1 2 40
   in mBal (balances st2)
+
+-- Depósito de 50 en addr 1, transfer de 20 a addr 2 -> el total sigue en 50
+{-@ ex_transferCB_2 :: {v:Int | v == 50} @-}
+ex_transferCB_2 :: Int
+ex_transferCB_2 =
+  let st0 = BankState (Message 1 50) (Block 0) empWB
+      st1 = depositWithCB st0
+      st2 = transfer st1 2 20
+  in mBal (balances st2)
+
+
+{-@ reflect lemma_depositWithCB_other @-}
+{-@ lemma_depositWithCB_other :: st:BankState -> addr:{Address | addr /= sender (msgBank st)}
+      -> {b:Bool | currentBalance (balances (depositWithCB st)) addr == currentBalance (balances st) addr} @-}
+lemma_depositWithCB_other :: BankState -> Address -> Bool
+lemma_depositWithCB_other st addr =
+  let m   = balances st
+      s   = sender (msgBank st)
+      amt = value (msgBank st)
+      old = currentBalance m s
+  in assert (lemma_currentBalance_setWB_other m s (old + amt) addr) True
+
+  {-@ ex_transferCB_3 :: {v:Int | v == 100} @-}
+ex_transferCB_3 :: Int
+ex_transferCB_3 =
+  let st0 = BankState (Message 1 100) (Block 0) empWB
+      st1 = depositWithCB st0                                          -- addr1: 100
+      st2 = transfer st1 2 30                                          -- 1 -> 2
+      st3 = assert (lemma_depositWithCB_other st0 2) $                 -- currentBalance st1 2 == currentBalance st0 2 (== 0, mapa vacío)
+            transfer (st2 { msgBank = Message 2 0 }) 3 10              -- 2 -> 3 (30 >= 10, ok)
+  in mBal (balances st3)
+
+
+{-@ ex_transferCB_individual :: {v:Int | v == 40} @-}
+ex_transferCB_individual :: Int
+ex_transferCB_individual =
+  let st0 = BankState (Message 1 100) (Block 0) empWB
+      st1 = depositWithCB st0
+      st2 = transfer st1 2 40
+  in currentBalance (balances st2) 2
+
+
+{-@ ex_transferCB_from_balance :: {v:Int | v == 60} @-}
+ex_transferCB_from_balance :: Int
+ex_transferCB_from_balance =
+  let st0 = BankState (Message 1 100) (Block 0) empWB
+      st1 = depositWithCB st0
+      st2 = transfer st1 2 40
+  in currentBalance (balances st2) 1
+
+
+-- Después del transfer: addr 1 se quedó con 60, addr 2 quedó con 40
+{-@ ex_transferCB_both :: {v:BankState | currentBalance (balances v) 1 == 60
+                                       && currentBalance (balances v) 2 == 40} @-}
+ex_transferCB_both :: BankState
+ex_transferCB_both =
+  let st0 = BankState (Message 1 100) (Block 0) empWB
+      st1 = depositWithCB st0
+      st2 = transfer st1 2 40
+  in st2

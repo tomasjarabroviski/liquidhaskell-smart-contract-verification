@@ -40,13 +40,13 @@ getWB (MB m _) k = get m k
         && sumBids (mMap N) = sumBids (mMap M) + V
         && get (mMap N) Key == V @-}
 
---{-@ reflect lemma_balance_add @-}
+{-@ reflect lemma_balance_add @-}
 {-@ lemma_balance_add :: m : Map k Int -> key : {k | not (Set_mem key (keys m))} -> value : Int 
       -> {b : Bool | sumBids (add m key value) == value + sumBids m} @-}
 lemma_balance_add :: Eq k => Map k Int -> k -> Int -> Bool
 lemma_balance_add _ _ _ = True
 
---{-@ reflect addWB @-}
+{-@ reflect addWB @-}
 {-@ addWB :: m: BalancedMap k -> key: {k | not (Set_mem key (keys (mMap m)))} -> value : {v : Int | v >= 0} -> 
             {n : BalancedMap k | AddWB_pred n m key value}
       @-}
@@ -66,7 +66,7 @@ addWB_ex_2 = mBal addWB_ex_1
 addWB_ex_3 :: Int
 addWB_ex_3 = mBal (addWB (MB [(1, 1), (3, 2)] 3 :: BalancedMap Int) 4 10)
 
---{-@ reflect removeWB @-}
+{-@ reflect removeWB @-}
 {-@ removeWB :: m: BalancedMap k -> key: {k | Set_mem key (keys (mMap m))} -> 
             {n : BalancedMap k |  keys (mMap n) == Set_dif (keys (mMap m)) (Set_sng key) 
                         && toSet (mMap m) = Set_cup (toSet (mMap n)) (Set_sng (key, getWB m key))    
@@ -78,7 +78,7 @@ removeWB :: (Ord k) =>  BalancedMap k -> k -> BalancedMap k
 removeWB (MB xs b) key = 
     assert (lemma_balance_remove xs key) $ assert (lemma_sumBids_nonneg (remove xs key)) $ MB (remove xs key) (b - get xs key)
 
---{-@ reflect lemma_balance_remove @-}
+{-@ reflect lemma_balance_remove @-}
 {-@ lemma_balance_remove :: m : Map k Int -> key : {k | Set_mem key (keys m)} -> 
       {b : Bool | sumBids (remove m key) == sumBids m - get m key} @-}
 lemma_balance_remove :: (Ord k) => Map k Int -> k -> Bool
@@ -86,7 +86,7 @@ lemma_balance_remove ((k, _) : xs) key
   | k == key  = True
   | otherwise = lemma_balance_remove xs key
 
---{-@ reflect lemma_sumBids_nonneg @-}
+{-@ reflect lemma_sumBids_nonneg @-}
 {-@ lemma_sumBids_nonneg :: m : Map k {v:Int | v >= 0} -> {b:Bool | sumBids m >= 0} @-}
 lemma_sumBids_nonneg :: Map k Int -> Bool
 lemma_sumBids_nonneg [] = True
@@ -114,6 +114,7 @@ removeWB_ex_1 = mBal (addWB(addWB (removeWB (addWB (empWB :: BalancedMap Int) 1 
                      get (mMap N) Key == Val
                       )) 
 @-}
+{-@ reflect setWB @-}
 {-@ setWB :: m:BalancedMap k -> key:k -> val:{Int | val >= 0} -> 
             {n : BalancedMap k | SetWB_pred n m key val}
 @-}
@@ -237,3 +238,17 @@ ex_empWB = empWB
 {-@ ex_setWB_MB_1 :: {m : BalancedMap Int | mBal m == 6 && keys (mMap m) == Set_cup (Set_sng 1) (Set_sng 2) && toSet (mMap m) == Set_cup (Set_sng (1,4)) (Set_sng (2,2)) } @-}
 ex_setWB_MB_1 :: BalancedMap Int
 ex_setWB_MB_1 = setWB (MB [(1,3),(2,2)] 5) 1 4
+
+{-@ reflect lemma_getWB_setWB_other @-}
+{-@ lemma_getWB_setWB_other :: m:BalancedMap k -> key:k -> value:{Int | value >= 0}
+      -> key':{k | key' /= key && Set_mem key' (keys (mMap m))}
+      -> {b:Bool | get (mMap (setWB m key value)) key' == get (mMap m) key'} @-}
+lemma_getWB_setWB_other :: (Ord k) => BalancedMap k -> k -> Int -> k -> Bool
+lemma_getWB_setWB_other (MB xs _) key value key'
+  | S.member key (keys xs) =
+      assert (lemma_get_remove_other xs key key') $
+      assert (lemma_get_add_other (remove xs key) key value key') $
+      True
+  | otherwise =
+      assert (lemma_get_add_other xs key value key') $
+      True
