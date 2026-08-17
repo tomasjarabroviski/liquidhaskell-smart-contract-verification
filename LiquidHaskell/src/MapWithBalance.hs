@@ -37,7 +37,8 @@ getWB (MB m _) k = get m k
         keys (mMap N) == S.union (Set_sng Key) (keys (mMap M))
         && toSet (mMap N) == S.union (S.singleton (Key,V)) (toSet (mMap M))
         && mBal N == (mBal M) + V
-        && sumBids (mMap N) = sumBids (mMap M) + V @-}
+        && sumBids (mMap N) = sumBids (mMap M) + V
+        && get (mMap N) Key == V @-}
 
 --{-@ reflect lemma_balance_add @-}
 {-@ lemma_balance_add :: m : Map k Int -> key : {k | not (Set_mem key (keys m))} -> value : Int 
@@ -102,13 +103,15 @@ removeWB_ex_1 = mBal (addWB(addWB (removeWB (addWB (empWB :: BalancedMap Int) 1 
                      mBal N == mBal M - get (mMap M) Key + Val &&
                      sumBids (mMap M) == sumBids (mMap N) - Val + get (mMap M) Key &&
                      toSet (mMap M) == Set_cup (Set_dif (toSet (mMap N)) (Set_sng (Key, Val))) (Set_sng (Key, get (mMap M) Key)) &&    
-                     toSet (mMap N) == Set_cup (Set_dif (toSet (mMap M)) (Set_sng (Key, get (mMap M) Key))) (Set_sng (Key, Val))
+                     toSet (mMap N) == Set_cup (Set_dif (toSet (mMap M)) (Set_sng (Key, get (mMap M) Key))) (Set_sng (Key, Val)) &&
+                     get (mMap N) Key == Val
                       )) &&
                   ((not (Set_mem Key (keys (mMap M)))) => 
                     (keys (mMap N) == Set_cup (keys (mMap M)) (Set_sng Key) && 
                      mBal N == mBal M + Val &&
                      sumBids (mMap N) == sumBids (mMap M) + Val  &&
-                     toSet (mMap N) == Set_cup (Set_sng (Key,Val)) (toSet (mMap M)) 
+                     toSet (mMap N) == Set_cup (Set_sng (Key,Val)) (toSet (mMap M)) &&
+                     get (mMap N) Key == Val
                       )) 
 @-}
 {-@ setWB :: m:BalancedMap k -> key:k -> val:{Int | val >= 0} -> 

@@ -134,7 +134,10 @@ deposit st =
 -- deposit Otra version con currentBalance (OK)
 ------------------------------------------------------------
 {-@ depositWithCB :: st:BankState ->
-      {v:BankState | mBal (balances v) == mBal (balances st) + value (msgBank st)}
+      {v:BankState | mBal (balances v) == mBal (balances st) + value (msgBank st)
+                  && currentBalance (balances v) (sender (msgBank st))
+                     == currentBalance (balances st) (sender (msgBank st)) + value (msgBank st)
+                  && msgBank v == msgBank st }
 @-}
 depositWithCB :: BankState -> BankState
 depositWithCB st =
@@ -145,6 +148,7 @@ depositWithCB st =
       m'   = setWB m addr (old + amt)
   in
     assert (lemma_currentBalance_get m addr) $
+    assert (lemma_currentBalance_get m' addr) $
     st { balances = m' }
 
 
@@ -177,7 +181,10 @@ withdraw st amt =
 ------------------------------------------------------------
 {-@ withdrawWithCB :: st:BankState ->
       amt:{Int | amt >= 0 && amt <= currentBalance (balances st) (sender (msgBank st))} ->
-      {v:BankState | mBal (balances v) == mBal (balances st) - amt}
+      {v:BankState | mBal (balances v) == mBal (balances st) - amt
+                  && currentBalance (balances v) (sender (msgBank st))
+                     == currentBalance (balances st) (sender (msgBank st)) - amt
+                  && msgBank v == msgBank st }
 @-}
 withdrawWithCB :: BankState -> Int -> BankState
 withdrawWithCB st amt =
@@ -187,6 +194,7 @@ withdrawWithCB st amt =
       m'   = setWB m addr (old - amt)
   in
     assert (lemma_currentBalance_get m addr) $
+    assert (lemma_currentBalance_get m' addr) $
     st { balances = m' }
 
 
@@ -340,3 +348,10 @@ ex_depositCB_twice =
       st2 = depositWithCB (st1 { msgBank = Message 1 5 })
   in mBal (balances st2)
 
+  -- Depósito de 100, retiro de 40 -> queda balance total 60
+{-@ ex_withdrawCB_1 :: {v:Int | v == 60} @-}
+ex_withdrawCB_1 :: Int
+ex_withdrawCB_1 =
+  let st0 = depositWithCB (BankState (Message 1 100) (Block 0) empWB)
+      st1 = withdrawWithCB st0 40
+  in mBal (balances st1)
