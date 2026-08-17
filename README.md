@@ -96,13 +96,19 @@ Durante el build, LiquidHaskell corre automáticamente como plugin de GHC (`-fpl
 configurado en `lh-test.cabal`) y chequea cada módulo. Una compilación exitosa se ve así:
 
 ```
-[1 of 3] Compiling Map              ( src/Map.hs, ... )
+[1 of 5] Compiling Map
 
-**** LIQUID: SAFE (720 constraints checked) ************************************
-[2 of 3] Compiling MapWithBalance   ( src/MapWithBalance.hs, ... )
+**** LIQUID: SAFE (770 constraints checked) ************************************
+[2 of 5] Compiling MapWithBalance   ( src/MapWithBalance.hs, dist-newstyle/build/x86_64-linux/
 
-**** LIQUID: SAFE (448 constraints checked) ************************************
-[3 of 3] Compiling MyLib            ( src/MyLib.hs, ... )
+**** LIQUID: SAFE (480 constraints checked) ************************************
+[3 of 5] Compiling BankExamples     ( src/BankExamples.hs, dist-newstyle/build/x86_64-linux/ghc-9.
+
+**** LIQUID: SAFE (392 constraints checked) ************************************
+[4 of 5] Compiling AnotherVerySimpleBankExample ( src/AnotherVerySimpleBankExample.hs, 
+
+**** LIQUID: SAFE (38 constraints checked) *************************************
+[5 of 5] Compiling MyLib            ( src/MyLib.hs, dist-newstyle/build/x86_64-linux/ghc-9.8.2/
 
 **** LIQUID: SAFE (8 constraints checked) **************************************
 ```
@@ -123,7 +129,14 @@ lh-test/
 │   ├── MapWithBalance.hs   -- BalancedMap: invariante de balance sobre Map,
 │                               operaciones setWB / removeWB / addWB verificadas
 │   └── MyLib.hs
-├── app/
+│
+│   └── BankExamples.hs     -- Ejemplos de contrato con su traduccion a operaciones tipicos
+│                               (Deposito, transferencia, etc)      
+│
+│   └── AnotherVerySimpleBankExamples.hs    -- Ejemplo muy sencillo de traduccion de contrato
+│                                              con un posible typo para ver como se comportaria 
+│                                              el error   
+├── app/                       
 │   └── Main.hs
 └── lh-test.cabal
 ```
